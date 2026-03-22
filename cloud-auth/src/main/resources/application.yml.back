@@ -1,0 +1,90 @@
+server:
+  port: 22501
+  servlet:
+    context-path: /auth
+
+mybatis-plus:
+  type-aliases-package: com.cloud.core.entity.*
+  mapper-locations: classpath:mapper/*/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    ## 默认不打印 sql  org.apache.ibatis.logging.nologging.NoLoggingImpl
+    ## 打印 sql       org.apache.ibatis.logging.stdout.StdOutImpl
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+spring:
+  application:
+    name: cloud-auth
+  profiles:
+    # 环境配置
+    active: dev
+  cloud:
+    nacos:
+      #开启鉴权之后需要使用
+      username: nacos
+      password: _4NY8G8R!iJaJJJ
+      namespace: yun17
+      discovery:
+        namespace: ${spring.cloud.nacos.namespace}
+        access-key: bmFjb3NTdHJpbmdCYXNlNjRuYWNvc1N0cmluZ0Jhc2U2NG5hY29zU3RyaW5nQmFzZTY0
+      config:
+        namespace: ${spring.cloud.nacos.namespace}
+        access-key: bmFjb3NTdHJpbmdCYXNlNjRuYWNvc1N0cmluZ0Jhc2U2NG5hY29zU3RyaW5nQmFzZTY0
+  config:
+    import:
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml
+      - optional:nacos:application-${spring.profiles.active}.yaml
+      - optional:nacos:parameter-${spring.profiles.active}.yaml
+      - optional:nacos:mysql-${spring.profiles.active}.yaml
+
+---
+# Dev 环境
+spring:
+  config:
+    activate:
+      on-profile:
+        - dev
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址 ##
+        server-addr: 192.168.122.110:8848
+      config:
+        # 配置中心地址
+        server-addr: 192.168.122.110:8848
+        group: DEFAULT_GROUP
+#        # 配置文件格式
+#        file-extension: yaml
+#        # 共享配置
+#        shared-configs:
+#          - application-${spring.application.name}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+#          - parameter-${spring.profiles.active}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+#          - mysql-${spring.profiles.active}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+
+---
+server:
+  port: 32501
+spring:
+  config:
+    activate:
+      on-profile:
+        - test
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址 ##
+        server-addr:  ${NACOS_ADDR:192.168.122.110:8848}
+        namespace: ${NACOS_NAMESPACE:158af862-3e25-4ca4-892c-393f3e91da2c}
+      config:
+        # 配置中心地址
+        server-addr:  ${NACOS_ADDR:192.168.122.110:8848}
+        namespace: ${NACOS_NAMESPACE:158af862-3e25-4ca4-892c-393f3e91da2c}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        # 配置文件格式
+        file-extension: yaml
+        # 共享配置
+        shared-configs:
+          - application.${spring.cloud.nacos.config.file-extension}
+          - parameter.${spring.cloud.nacos.config.file-extension}
+          - mysql.${spring.cloud.nacos.config.file-extension}
+

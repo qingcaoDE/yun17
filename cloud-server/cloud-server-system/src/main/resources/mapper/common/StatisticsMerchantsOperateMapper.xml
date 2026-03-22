@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hw.system.mapper.common.StatisticsMerchantsOperateMapper">
+
+    <select id="getGroupList" resultType="Long">
+        <!--@ignoreSql-->
+        select
+        <choose>
+            <when test="req.dimension == 1">
+                tsmo.merchants_id
+            </when>
+            <!--@ignoreSql-->
+            <when test="req.dimension == 2">
+                tsmo.salesman
+            </when>
+        </choose>
+        from t_statistics_merchants_operate tsmo
+        inner join t_merchants tm on tsmo.merchants_id = tm.id
+        <if test="req.dimension == 2">
+            inner join system_user su on tsmo.salesman = su.id
+        </if>
+        <where>
+            <choose>
+                <!--商户情况-->
+                <when test="req.dimension == 1">
+                    tsmo.salesman = -1
+                </when>
+                <when test="req.dimension == 2">
+                    and tsmo.salesman != -1
+                </when>
+                <otherwise>
+                    and tsmo.salesman = -2
+                </otherwise>
+            </choose>
+            <if test="req.merchantsType != null">
+                and tm.merchants_type = #{req.merchantsType}
+            </if>
+            <if test="req.merchantsId != null">
+                and tsmo.merchants_id = #{req.merchantsId}
+            </if>
+            <if test="req.merchantsName != null and req.merchantsName != ''">
+                and tm.name like concat('%', #{req.merchantsName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="req.salesmanName != null and req.salesmanName != ''">
+                and su.name like concat('%', #{req.salesmanName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="req.startTime != null and req.endTime != null
+            and req.startTime != '' and req.endTime != ''">
+                and tsmo.create_time between #{req.startTime} and #{req.endTime}
+            </if>
+        </where>
+        group by
+        <choose>
+            <when test="req.dimension == 1">
+                tsmo.merchants_id
+            </when>
+            <!--@ignoreSql-->
+            <when test="req.dimension == 2">
+                tsmo.salesman
+            </when>
+        </choose>
+        order by
+        <choose>
+            <when test="req.dimension == 1">
+                tsmo.merchants_id desc
+            </when>
+            <!--@ignoreSql-->
+            <when test="req.dimension == 2">
+                tsmo.salesman desc
+            </when>
+        </choose>
+    </select>
+
+    <select id="getList" resultType="com.hw.system.vo.statistics.StatisticsMerchantsOperateVO">
+        select tsmo.*,
+               tm.name as merchantsName,
+               tm.merchants_type
+        <if test="req.dimension == 2">
+            ,
+                su.name as salesmanName
+        </if>
+        from t_statistics_merchants_operate tsmo
+            inner join t_merchants tm on tsmo.merchants_id = tm.id
+        <if test="req.dimension == 2">
+            inner join system_user su on tsmo.salesman = su.id
+        </if>
+        <where>
+            <choose>
+                <when test="req.dimension == 1">
+                    tsmo.salesman = -1
+                </when>
+                <when test="req.dimension == 2">
+                    and tsmo.salesman != -1
+                </when>
+                <otherwise>
+                    and tsmo.salesman = -2
+                </otherwise>
+            </choose>
+            <if test="req.merchantsType != null">
+                and tm.merchants_type = #{req.merchantsType}
+            </if>
+            <if test="req.merchantsId != null">
+                and tsmo.merchants_id = #{req.merchantsId}
+            </if>
+            <if test="req.merchantsName != null and req.merchantsName != ''">
+                and tm.name like concat('%', #{req.merchantsName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="req.salesmanName != null and req.salesmanName != ''">
+                and su.name like concat('%', #{req.salesmanName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="req.startTime != null and req.endTime != null
+            and req.startTime != '' and req.endTime != ''">
+                and tsmo.create_time between #{req.startTime} and #{req.endTime}
+            </if>
+            <if test="req.ids != null and req.ids.size() > 0">
+                <choose>
+                    <when test="req.dimension == 1">
+                        and tsmo.merchants_id
+                    </when>
+                    <when test="req.dimension == 2">
+                        and tsmo.salesman
+                    </when>
+                </choose>
+                in
+                <foreach collection="req.ids" open="(" separator="," close=")" item="id">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        order by tsmo.create_time desc,
+                 tsmo.merchants_id desc,
+                 tsmo.salesman desc
+    </select>
+</mapper>

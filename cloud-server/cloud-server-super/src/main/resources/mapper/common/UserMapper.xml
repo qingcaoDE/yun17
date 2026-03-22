@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hw.supere.mapper.common.UserMapper">
+    <resultMap type="com.hw.common.core.entity.common.SystemUser" id="SystemUserMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="type" column="type" jdbcType="INTEGER"/>
+        <result property="loginName" column="login_name" jdbcType="VARCHAR"/>
+        <result property="sex" column="sex" jdbcType="INTEGER"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="phone" column="phone" jdbcType="VARCHAR"/>
+        <result property="birthDate" column="birth_date" jdbcType="VARCHAR"/>
+        <result property="address" column="address" jdbcType="VARCHAR"/>
+        <result property="status" column="status" jdbcType="VARCHAR"/>
+        <result property="initPassword" column="init_password" jdbcType="VARCHAR"/>
+        <result property="pwdErrorNum" column="pwd_error_num" jdbcType="INTEGER"/>
+        <result property="pwdErrorTime" column="pwd_error_time" jdbcType="TIMESTAMP"/>
+        <result property="lastLoginTime" column="last_login_time" jdbcType="TIMESTAMP"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="roleName" column="roleName" jdbcType="VARCHAR"/>
+        <result property="siteName" column="siteName" jdbcType="VARCHAR"/>
+        <result property="roleId" column="role_id" jdbcType="INTEGER"/>
+        <result column="merchants_id" property="merchantsId"/>
+        <result column="merchants_account_type" property="merchantsAccountType"/>
+        <result column="login_password" property="loginPassword"/>
+        <result column="email" property="email"/>
+        <result column="head_address" property="headAddress"/>
+        <result column="open_id" property="openId"/>
+        <result column="ali_user_id" property="aliUserId"/>
+        <result column="remark" property="remark"/>
+        <result column="platform_type" property="platformType"/>
+        <result column="create_user" property="createUser"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="id_name" property="idName"/>
+        <result column="id_card" property="idCard"/>
+        <result column="pay_pwd" property="payPwd"/>
+        <result column="pay_pwd_salt" property="payPwdSalt"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="area" property="area"/>
+        <result column="responsibility" property="responsibility"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="area_type" property="areaType"/>
+    </resultMap>
+
+
+    <select id="findListPage" parameterType="com.hw.common.core.utils.datahandle.QueryRequest" resultMap="SystemUserMap">
+        select a.id              as "id",
+               a.type            as "type",
+               a.login_name      as "login_name",
+               a.name            as "name",
+               a.sex             as "sex",
+               a.phone           as "phone",
+               a.birth_date      as "birth_date",
+               a.address         as "address",
+               a.status          as "status",
+               a.init_password   as "init_password",
+               a.pwd_error_num   as "pwd_error_num",
+               a.pwd_error_time  as "pwd_error_time",
+               a.last_login_time as "last_login_time",
+               a.create_time     as "create_time",
+               a.merchants_id,
+               r.name            as "roleName",
+               s.name            as "siteName",
+               r.id              as role_id
+        from system_user a
+                 left join system_user_role sur on a.id = sur.user_id
+                 left join system_user_site us on a.id = us.user_id
+                 left join system_role r on sur.role_id = r.id
+                 left join t_vehicle_site s on us.site_id = s.id
+        <where>
+            <if test="obj.params.name != null and obj.params.name != ''">
+                and a.name like concat('%', #{obj.params.name}, '%')
+            </if>
+            <if test="obj.params.login_name != null and obj.params.login_name != ''">
+                and a.login_name like concat('%', #{obj.params.login_name}, '%')
+            </if>
+            <if test="obj.params.phone != null and obj.params.phone != ''">
+                and a.phone like concat('%', #{obj.params.phone}, '%')
+            </if>
+            <if test="obj.params.email != null and obj.params.email != ''">
+                and a.email like concat('%', #{obj.params.email}, '%')
+            </if>
+            <if test="obj.params.sex != null and obj.params.sex != ''">
+                and a.sex = #{obj.params.sex}
+            </if>
+            <if test="obj.params.status != null">
+                and a.status = #{obj.params.status}
+            </if>
+            <if test="obj.params.neStatus != null and obj.params.neStatus != ''">
+                and a.status != #{obj.params.neStatus}
+            </if>
+            <if test="obj.params.auth_user != null">
+                and a.create_user = #{obj.params.auth_user}
+            </if>
+            <if test="obj.params.create_user != null">
+                and a.create_user = #{obj.params.create_user}
+            </if>
+            <if test="obj.params.platformType != null and obj.params.platformType != ''">
+                and a.platform_type = #{obj.params.platformType}
+            </if>
+            <if test="obj.params.merchants_id != null and obj.params.merchants_id != ''">
+                and a.merchants_id = #{obj.params.merchants_id}
+            </if>
+            <!--查询维修师傅为商户下的所有子帐号-->
+            <if test="obj.params.repairUserFlag != null and obj.params.repairUserFlag != ''">
+                and a.merchants_account_type is not null
+                and a.type = 0
+            </if>
+            <if test="obj.params.roleId != null and obj.params.roleId != ''">
+                and r.id = #{obj.params.roleId}
+            </if>
+            <if test="obj.params.likeRoleName != null and obj.params.likeRoleName != ''">
+                and r.name like concat('%', #{obj.params.likeRoleName}, '%')
+            </if>
+        </where>
+        order by a.id desc
+    </select>
+
+    <select id="getListByMerchantsIds" resultType="com.hw.supere.vo.system.SystemUserEasyVO">
+        select a.id          as "id",
+               a.merchants_id,
+               a.type        as "type",
+               a.name        as "name"
+        from system_user a
+                 left join t_merchants tm on a.merchants_id = tm.id
+        where a.status != 2
+          and merchants_id in
+        <foreach collection="merchantsIds" open="(" separator="," close=")" item="merchantsId">
+            #{merchantsId}
+        </foreach>
+        order by tm.create_time desc, a.create_time desc
+    </select>
+
+    <select id="findList" resultType="com.hw.common.core.entity.common.SystemUser">
+        select a.id              as "id",
+               a.type            as "type",
+               a.login_name      as "login_name",
+               a.name            as "name",
+               a.sex             as "sex",
+               a.phone           as "phone",
+               a.address         as "address",
+               a.head_address    as "head_address",
+               a.status          as "status",
+               a.init_password   as "init_password",
+               a.pwd_error_num   as "pwd_error_num",
+               a.pwd_error_time  as "pwd_error_time",
+               a.last_login_time as "last_login_time",
+               a.remark          as "remark",
+               a.create_time     as "create_time"
+        from system_user a
+        where a.type = '1'
+        <if test="name != null and name != ''">
+            and a.name like concat('%', concat(#{name}, '%'))
+        </if>
+        <if test="loginName != null and loginName != ''">
+            and a.login_name like concat('%', concat(#{loginName}, '%'))
+        </if>
+        <if test="phone != null and phone != ''">
+            and a.phone like concat('%', concat(#{phone}, '%'))
+        </if>
+        <if test="sex != null and sex != ''">
+            and a.sex = #{sex}
+        </if>
+        <if test="status != null and status != ''">
+            and a.status = #{status}
+        </if>
+        <if test="authUser != null and authUser != ''">
+            and a.create_user = #{authUser}
+        </if>
+        <if test="platformType != null and platformType != ''">
+            and a.platform_type = #{platformType}
+        </if>
+        order by a.id asc
+    </select>
+
+    <select id="get" resultMap="SystemUserMap">
+        select a.id              as "id",
+               a.type            as "type",
+               a.login_name      as "login_name",
+               a.name            as "name",
+               a.sex             as "sex",
+               a.phone           as "phone",
+               a.birth_date      as "birth_date",
+               a.address         as "address",
+               a.status          as "status",
+               a.init_password   as "init_password",
+               a.pwd_error_num   as "pwd_error_num",
+               a.pwd_error_time  as "pwd_error_time",
+               a.last_login_time as "last_login_time",
+               a.create_time     as "create_time",
+               r.name            as "roleName",
+               s.name            as "siteName",
+               a.area_type,
+               r.id              as role_id
+        from system_user a
+                 left join system_user_role sur on a.id = sur.user_id
+                 left join system_user_site us on a.id = us.user_id
+                 left join system_role r on sur.role_id = r.id
+                 left join t_vehicle_site s on us.site_id = s.id
+        where a.id = #{id}
+    </select>
+
+    <!--查询详情-->
+    <select id="findUserInfo" parameterType="com.hw.common.core.utils.datahandle.PageData" resultType="com.hw.common.core.utils.datahandle.PageData">
+        select a.id           as "id",
+               a.type         as "type",
+               a.login_name   as "login_name",
+               a.name         as "name",
+               a.sex          as "sex",
+               a.phone        as "phone",
+               a.address      as "address",
+               a.head_address as "head_address",
+               a.status       as "status",
+               a.create_time  as "create_time"
+        from system_user a
+        where 1 = 1
+        <if test="login_name != null and login_name != ''">
+            and a.login_name = #{login_name}
+        </if>
+        <if test="user_id != null">
+            and a.id = #{user_id}
+        </if>
+    </select>
+
+
+    <select id="findUserRoleList" resultType="com.hw.common.core.entity.common.Role">
+        select a.id         as "id",
+               a.type       as "type",
+               a.name       as "name",
+               a.short_name as "short_name",
+               a.status     as "status"
+        from system_role a
+                 left join system_user_role b on a.id = b.role_id
+        where b.user_id = #{user_id}
+          and a.status = 1
+    </select>
+
+
+    <!--删除用户角色-->
+    <delete id="delUserRole" parameterType="com.hw.common.core.utils.datahandle.PageData">
+        delete
+        from system_user_role where 1 = 1
+        <if test="user_id != null">
+            and user_id = #{user_id}
+        </if>
+        <if test="user_ids != null and user_ids.size > 0">
+            and user_id in
+            <foreach collection="user_ids" item="user_id" open="(" separator="," close=")">
+                #{user_id}
+            </foreach>
+        </if>
+        <if test="role_ids != null and role_ids.size > 0">
+            and role_id in
+            <foreach collection="role_ids" item="role_id" open="(" separator="," close=")">
+                #{role_id}
+            </foreach>
+        </if>
+    </delete>
+
+    <select id="findMerchantsByCondition" parameterType="com.hw.common.core.utils.datahandle.QueryRequest" resultType="java.lang.Long">
+        select merchants_id
+        from system_user
+        where 1 = 1
+          and platform_type = 0
+        <if test="obj.params.merchantsAccountType != null and obj.params.merchantsAccountType != ''">
+            and merchants_account_type = #{obj.params.merchantsAccountType}
+        </if>
+        group by merchants_id
+    </select>
+
+    <select id="getManufactorList" resultMap="SystemUserMap">
+        select *
+        from system_user
+        WHERE merchants_account_type = #{merchantsAccountType,jdbcType=INTEGER}
+          and platform_type = #{platformType,jdbcType=INTEGER}
+          and STATUS <![CDATA[<>]]> #{statusDel,jdbcType=INTEGER}
+        <if test="merchants.size() > 0">
+            and merchants_id in
+            <foreach collection="merchants" open="(" separator="," close=")" item="merchantsId">
+                #{merchantsId}
+            </foreach>
+        </if>
+        <if test="name != null and name != ''">
+            and name like concat('%', #{name,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="loginName != null and loginName != ''">
+            and login_name like concat('%', #{loginName,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="phone != null and phone != ''">
+            and phone like concat('%', #{phone,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="status != null">
+            and status = #{status,jdbcType=INTEGER}
+        </if>
+        order by create_time desc
+    </select>
+</mapper>

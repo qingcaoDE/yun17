@@ -1,0 +1,2 @@
+com.hw.system.api.factory.RemoteLogFallbackFactory
+com.hw.system.api.factory.RemoteSmsFallbackFactory

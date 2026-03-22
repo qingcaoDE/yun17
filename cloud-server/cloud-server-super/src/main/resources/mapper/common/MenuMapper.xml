@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hw.supere.mapper.common.MenuMapper">
+    <select id="findListPage" resultType="com.hw.common.core.entity.common.Menu">
+        select a.id             as "id",
+               a.type           as "type",
+               a.name           as "name",
+               a.path           as "path",
+               a.icon           as "icon",
+               a.permission     as "permission",
+               a.menu_cascade   as "menu_cascade",
+               a.parent_id      as "parent_id",
+               a.status         as "status",
+               a.level_num      as "level_num",
+               a.order_by       as "order_by",
+               a.remark         as "remark",
+               a.create_time    as "create_time",
+               a.create_user    as "create_user",
+               a.update_user    as "update_user",
+               a.update_time    as "update_time",
+               ifnull(b.num, 0) as "child_num"
+        from system_menu a
+                 left join (select count(*)    as "num",
+                                   a.parent_id as "parent_id"
+                            from system_menu a
+                            group by a.parent_id) b on a.id = b.parent_id
+        <where>
+            <if test="obj.name != null and obj.name != ''">
+                and a.name like concat('%', concat(#{obj.name}, '%'))
+            </if>
+            <if test="obj.parentId != null">
+                and a.parent_id = #{obj.parentId}
+            </if>
+            <if test="obj.status != null">
+                and a.status = #{obj.status}
+            </if>
+            <if test="obj.type != null">
+                and a.type = #{obj.type}
+            </if>
+            <if test="obj.authUser != null and obj.authUser != ''">
+                and a.create_user = #{obj.authUser}
+            </if>
+            <if test="obj.platformType != null and obj.platformType != ''">
+                and a.platform_type = #{obj.platformType}
+            </if>
+        </where>
+        order by a.id
+    </select>
+
+    <select id="findSimpleList" resultType="com.hw.common.core.entity.common.Menu">
+        select a.id          as "id",
+               a.name        as "name",
+               a.path        as "path",
+               a.permission  as "permission",
+               a.parent_id   as "parent_id",
+               a.create_time as "create_time"
+        from system_menu a
+        <where>
+            <if test="parentId != null">
+                and a.parent_id = #{parentId}
+            </if>
+            <if test="status != null">
+                and a.status = #{status}
+            </if>
+            <if test="type != null">
+                and a.type = #{type}
+            </if>
+            <if test="level != null">
+                and a.level = #{level}
+            </if>
+            <if test="platformType != null and platformType != ''">
+                and a.platform_type = #{platformType}
+            </if>
+        </where>
+        order by a.id
+    </select>
+
+    <select id="selectMenuTreeAll" resultType="com.hw.common.core.entity.common.Menu">
+        select distinct m.id,
+                        m.parent_id,
+                        m.name,
+                        m.path,
+                        m.type,
+                        m.permission,
+                        m.status,
+                        m.level_num,
+                        m.level,
+                        m.platform_type,
+                        m.icon,
+                        m.order_by,
+                        m.create_time
+        from system_menu m
+        where platform_type = #{platformType}
+        <if test="_parameter.containsKey('type') and type != null">
+            and type = #{type}
+        </if>
+        order by m.id, m.parent_id, m.order_by
+    </select>
+
+    <select id="selectMenuTreeByUserId" resultType="com.hw.common.core.entity.common.Menu">
+        select distinct m.id,
+                        m.parent_id,
+                        m.name,
+                        m.path,
+                        m.type,
+                        m.permission,
+                        m.status,
+                        m.level_num,
+                        m.level,
+                        m.platform_type,
+                        m.icon,
+                        m.order_by,
+                        m.create_time
+        from system_menu m
+                 left join system_role_menu rm on m.id = rm.menu_id
+                 left join system_user_role sur on rm.role_id = sur.role_id
+                 left join system_role ro on sur.role_id = ro.id
+                 left join system_user u on sur.user_id = u.id
+        where u.id = #{userId}
+          and m.status = 1
+          AND ro.status = 1
+          and m.platform_type = #{platformType}
+        order by m.id, m.parent_id, m.order_by
+    </select>
+</mapper>

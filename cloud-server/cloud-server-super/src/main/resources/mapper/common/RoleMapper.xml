@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hw.supere.mapper.common.RoleMapper">
+
+
+    <resultMap type="com.hw.common.core.entity.common.Role" id="RoleMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="type" column="type" jdbcType="INTEGER"/>
+        <result property="platformType" column="platform_type" jdbcType="INTEGER"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="shortName" column="short_name" jdbcType="VARCHAR"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="merchantsId" column="merchants_Id" jdbcType="INTEGER"/>
+        <result property="merchantsName" column="merchants_name" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="findListPage" resultMap="RoleMap">
+        select
+        a.id as "id",
+        a.type as "type",
+        a.name as "name",
+        a.short_name as "short_name",
+        a.status as "status",
+        -- a.order_by as "order_by",
+        -- a.remark as "remark",
+        a.create_time as "create_time",
+        -- a.create_user as "create_user",
+        -- a.update_user as "update_user",
+        a.update_time as "update_time",
+        a.platform_type as platform_type,
+        a.merchants_Id as merchants_Id,
+        a.merchants_name as merchants_name
+        from system_role a
+        <where>
+            <if test="obj.name != null and obj.name != ''">
+                and a.name like concat('%',concat(#{obj.name},'%'))
+            </if>
+            <if test="obj.shortName != null and obj.shortName != ''">
+                and a.short_name like concat('%',concat(#{obj.shortName},'%'))
+            </if>
+            <if test="obj.type != null">
+                and a.type = #{obj.type}
+            </if>
+            <if test="obj.status != null">
+                and a.status = #{obj.status}
+            </if>
+            <if test="obj.authUser != null">
+                and a.create_user = #{obj.authUser}
+            </if>
+            <if test="obj.platformType !=null and obj.platformType !=''">
+                and a.platform_type=#{obj.platformType}
+            </if>
+            <if test="obj.merchantsId !=null and obj.merchantsId !=''">
+                and a.merchants_id=#{obj.merchantsId}
+            </if>
+        </where>
+        order by a.id desc
+    </select>
+
+    <select id="findInitMerchantsRoleListPage" parameterType="com.hw.common.core.utils.datahandle.QueryRequest" resultMap="RoleMap">
+        select
+        a.id as "id",
+        a.type as "type",
+        a.name as "name",
+        a.short_name as "short_name",
+        a.status as "status",
+        -- a.order_by as "order_by",
+        -- a.remark as "remark",
+        a.create_time as "create_time",
+        -- a.create_user as "create_user",
+        -- a.update_user as "update_user",
+        a.update_time as "update_time",
+        a.platform_type as platform_type,
+        a.merchants_Id as merchants_Id,
+        a.merchants_name as merchants_name
+        from system_role a
+        where 1=1
+        <if test="obj.params.name != null and obj.params.name != ''">
+            and a.name like concat('%',concat(#{obj.params.name},'%'))
+        </if>
+        <if test="obj.params.short_name != null and obj.params.short_name != ''">
+            and a.short_name like concat('%',concat(#{obj.params.short_name},'%'))
+        </if>
+        <if test="obj.params.type != null">
+            and a.type = #{obj.params.type}
+        </if>
+        <if test="obj.params.status != null">
+            and a.status = #{obj.params.status}
+        </if>
+        <if test="obj.params.auth_user != null">
+            and a.create_user = #{obj.auth_user}
+        </if>
+        <if test="obj.params.platformType !=null and obj.params.platformType !=''">
+            and a.platform_type=#{obj.params.platformType}
+        </if>
+        <if test="obj.params.merchantsId !=null and obj.params.merchantsId !=''">
+            and a.merchants_id=#{obj.params.merchantsId}
+        </if>
+        order by a.id asc
+    </select>
+
+
+    <select id="findSimpleList" parameterType="com.hw.common.core.utils.datahandle.PageData" resultType="com.hw.common.core.entity.common.Role">
+        select
+        a.id as "id",
+        a.name as "name"
+        from system_role a
+        where 1=1
+        <if test="create_user != null and create_user != ''">
+            and (a.create_user=#{create_user} or a.type='1')
+        </if>
+        <if test="user_id != null">
+            and a.id not in (select role_id from system_user_role where user_id=#{user_id})
+        </if>
+        <if test="status != null">
+            and a.status = #{status}
+        </if>
+        <if test="platformType !=null and platformType !=''">
+            and a.platform_type=#{platformType}
+        </if>
+        order by a.id asc
+    </select>
+
+    <select id="getUserRole" resultType="com.hw.common.core.entity.common.Role">
+        select sr.*
+        from system_role sr
+                 inner join system_user_role sur on sr.id = sur.role_id
+                 inner join system_user su on su.id = sur.user_id
+        where su.id = #{userId}
+        order by sr.create_time desc
+        limit 1
+    </select>
+
+</mapper>

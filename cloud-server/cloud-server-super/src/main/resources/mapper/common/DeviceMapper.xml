@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hw.supere.mapper.common.DeviceMapper">
+
+    <select id="getList" resultType="com.hw.common.core.vo.device.DeviceVo">
+        select td.device_pk                  as devicePk,
+               td.device_sn                  as deviceSn,
+               td.vehicle_model_pk           as vehicleModelPk,
+               td.user_group_pk              as userGroupPk,
+               td.equipment_pk               as equipmentPk,
+               td.communication_type         as communicationType,
+               td.imei                       as imei,
+               td.plate_sn                   as plateSn,
+               td.frame_sn                   as frameSn,
+               td.longitude                  as longitude,
+               td.latitude                   as latitude,
+               td.create_time                as createTime,
+               td.update_time,
+               td.status                     as status,
+               td.use_status                 as useStatus,
+               td.eq_status                  as eqStatus,
+               td.total_mileage              as totalMileage,
+               td.gps_update_time            as gpsUpdateTime,
+               td.online_least_time          as onlineLeastTime,
+               td.site_id                    as siteId,
+               td.merchants_pk               as merchantsPk,
+               td.qr_url                     as qr_url,
+               vm.name                       as vehicleModelName,
+               vm.brand                      as vehicleModelBrand,
+               vm.model                      as vehicleModelModel,
+               ug.name                       as userGroupName,
+               vs.name                       as siteName,
+               COALESCE(su.name, vs.contact) as contact,
+               tm.name                       as merchantsName,
+               td.speed_limit_status         as speedLimitStatus,
+               td.holder_id                  as holderId,
+               td.serial_no,
+               td.insurance_no,
+               td.remark,
+               td.cost_price,
+               tear.sim                      as simNo,
+               tear.active_time              as simActiveTime
+        from t_device td
+                 left join t_vehicle_model vm on td.vehicle_model_pk = vm.id
+                 left join t_user_group ug on td.user_group_pk = ug.id
+                 left join t_vehicle_site vs on td.site_id = vs.id
+                 left join t_merchants tm on td.merchants_pk = tm.id
+                 left join t_eq_active_record tear on td.imei = tear.imei
+                 left join system_user su on td.holder_id = su.id
+        where td.status != 2
+        <if test="req.devicePk != null and req.devicePk != ''">
+            and td.device_pk = #{req.devicePk,jdbcType=INTEGER}
+        </if>
+        <if test="req.imei != null  and req.imei != ''">
+            and td.imei like CONCAT('%', #{req.imei,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="req.vehicleModelName != null  and req.vehicleModelName != ''">
+            and vm.name like CONCAT('%', #{req.vehicleModelName,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="req.deviceSn != null  and req.deviceSn != ''">
+            and td.device_sn like CONCAT('%', #{req.deviceSn,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="req.frameSn != null  and req.frameSn != ''">
+            and td.frame_sn like CONCAT('%', #{req.frameSn,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="req.plateSn != null and req.plateSn != ''">
+            and td.plate_sn like concat('%', #{req.plateSn}, '%')
+        </if>
+        <if test="req.merchantsPk != null and req.merchantsPk != ''">
+            and td.merchants_pk = #{req.merchantsPk,jdbcType=INTEGER}
+        </if>
+        <if test="req.likeMerchantsName != null and req.likeMerchantsName != ''">
+            and tm.name like CONCAT('%', #{req.likeMerchantsName,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="req.userGroupPk != null and req.userGroupPk != ''">
+            and td.user_group_pk = #{req.userGroupPk,jdbcType=INTEGER}
+        </if>
+        <if test="req.eqStatus != null and req.eqStatus != ''">
+            and td.eq_status = #{req.eqStatus,jdbcType=INTEGER}
+        </if>
+        <if test="req.status != null and req.status != ''">
+            and td.status = #{req.status,jdbcType=INTEGER}
+        </if>
+        <if test="req.useStatus != null and req.useStatus != ''">
+            and td.use_status = #{req.useStatus,jdbcType=INTEGER}
+        </if>
+        <if test="req.siteName != null and req.siteName != ''">
+            and vs.name like concat('%', #{req.siteName}, '%')
+        </if>
+        <if test="req.allotCondition != null and req.allotCondition != ''">
+            and td.use_status = 0
+            and td.status = 1
+        </if>
+        <if test="req.speedLimitStatus != null and req.speedLimitStatus != ''">
+            and td.speed_limit_status = #{req.speedLimitStatus}
+        </if>
+        <if test="req.startTime != null and req.endTime != null">
+            and td.create_time between #{req.startTime} and #{req.endTime}
+        </if>
+        <if test="req.holderId != null and req.holderId != ''">
+            and td.holder_id = #{req.holderId,jdbcType=INTEGER}
+        </if>
+        <if test="req.updateStartTime != null and req.updateEndTime != null">
+            and td.update_time between #{req.updateStartTime} and #{req.updateEndTime}
+        </if>
+        <if test="merchants.size() > 0">
+            and tm.id in
+            <foreach collection="merchants" open="(" separator="," close=")" item="merchantsId">
+                #{merchantsId}
+            </foreach>
+        </if>
+        order by td.create_time desc
+    </select>
+
+</mapper>
+

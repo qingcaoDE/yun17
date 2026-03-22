@@ -1,0 +1,16 @@
+${AnsiColor.BRIGHT_CYAN}
+
+  █████  █████ ████ ████████   ██████  ████████
+ ███░░  ░░███ ░███ ░░███░░███ ███░░███░░███░░███
+░░█████  ░███ ░███  ░███ ░███░███████  ░███ ░░░
+ ░░░░███ ░███ ░███  ░███ ░███░███░░░   ░███
+ ██████  ░░████████ ░███████ ░░██████  █████
+░░░░░░    ░░░░░░░░  ░███░░░   ░░░░░░  ░░░░░
+                    ░███
+                    █████
+                   ░░░░░
+DOS Rebel
+${AnsiColor.BRIGHT_GREEN}
+ Spring Boot Version: ${spring-boot.version}
+ Spring Application Name: ${spring.application.name}
+${AnsiColor.DEFAULT}

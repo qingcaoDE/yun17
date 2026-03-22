@@ -1,0 +1,164 @@
+server:
+  port: 22502
+#  servlet:
+#    context-path: /super
+
+mybatis-plus:
+  type-aliases-package: com.cloud.core.entity.*
+  mapper-locations: classpath:mapper/*/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    ## 默认不打印 sql  org.apache.ibatis.logging.nologging.NoLoggingImpl
+    ## 打印 sql       org.apache.ibatis.logging.stdout.StdOutImpl
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+spring:
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 1048576000
+      max-request-size: 1048576000
+  application:
+    name: cloud-server-super
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      #开启鉴权之后需要使用
+      username: nacos
+      password: _4NY8G8R!iJaJJJ
+      namespace: yun17
+      discovery:
+        namespace: ${spring.cloud.nacos.namespace}
+      config:
+        namespace: ${spring.cloud.nacos.namespace}
+
+#logging:
+#  level:
+#    root: debug
+
+---
+# Dev 环境
+spring:
+  config:
+    activate:
+      on-profile:
+        - dev
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址 ##
+        server-addr: 192.168.122.110:8848
+      config:
+        # 配置中心地址
+        server-addr: 192.168.122.110:8848
+        group: DEFAULT_GROUP
+        # 配置文件格式
+        file-extension: yaml
+        # 共享配置
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+          - parameter-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+          - mysql-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+    sentinel:
+      # 取消控制台懒加载
+      eager: true
+      transport:
+        # 控制台地址
+        dashboard: 192.168.122.110:8858
+        port: 8719
+
+rocketmq:
+  name-server: ${cloud.mq.name-srv-addr} # NameServer 地址，集群使用';'隔开
+  producer:
+    group: ${cloud.mq.producer-group}  # 生产者组名称
+    send-message-timeout: ${cloud.mq.send-timeout}
+    retry-times-when-send-failed: ${cloud.mq.retry-times}
+    retry-next-server: true
+    #access-key: RocketMQ    # 若启用了 ACL 功能
+    #secret-key: 12345678    # 若启用了 ACL 功能
+  consumer:
+    group: springboot-consumer-group  # 消费者组名称
+    topic: test-topic  # 订阅的主题
+    #access-key: RocketMQ    # 若启用了 ACL 功能
+    #secret-key: 12345678    # 若启用了 ACL 功能
+
+xxl:
+  job:
+    # 执行器通讯TOKEN，非空时启用
+    accessToken: 'default_token'
+    admin:
+      # 调度中心部署跟地址：如调度中心集群部署存在多个地址则用逗号分隔。执行器将会使用该地址进行"执行器心跳注册"和"任务结果回调"
+      addresses: http://127.0.0.1:22555/job
+    executor:
+      # 执行器"AppName"和地址信息配置：AppName执行器心跳注册分组依据；地址信息用于"调度中心请求并触发任务"和"执行器注册"。执行器默认端口为9999，执行器IP默认为空表示自动获取IP，多网卡时可手动设置指定IP，该IP不会绑定Host仅作为通讯实用。单机部署多个执行器时，注意要配置不同执行器端口
+      appname: ${spring.application.name}
+      ip: ''
+      # 执行器运行日志文件存储的磁盘位置，需要对该路径拥有读写权限
+      logpath: ../logs/xxl-job/${spring.application.name}
+      # 执行器Log文件定期清理功能，指定日志保存天数，日志文件过期自动删除。限制至少保持3天，否则功能不生效；
+      logretentiondays: 30
+      port: ${executor.port:9999}
+
+
+#gRPC协议 连接proxy 适配rocketmq5.0以上版本
+#rocketmq:
+#  producer:
+#    endpoints: 192.168.122.110:8081
+#    topic: normalTopic
+#    #access-key: RocketMQ
+#    #secret-key: 12345678
+#  simple-consumer:
+#    endpoints: 192.168.122.110:8081
+#    topic: test-topic
+#    consumer-group: springboot-consumer-group
+#    tag: '*'
+#demo:
+#  rocketmq:
+#    fifo-topic: fifoTopic
+#    delay-topic: delayTopic
+#    trans-topic: transTopic
+#    normal-topic: normalTopic
+#    message-group: group1
+#  fifo:
+#    rocketmq:
+#      endpoints: 192.168.122.110:8081
+#      topic: fifoTopic
+#      consumer-group: fifoGroup
+#      tag: '*'
+#  trans:
+#    rocketmq:
+#      endpoints: 192.168.122.110:8081
+#      topic: transTopic
+#      consumer-group: transGroup
+#      tag: '*'
+#ext:
+#  rocketmq:
+#    topic: delayTopic
+
+---
+server:
+  port: 32502
+spring:
+  config:
+    activate:
+      on-profile:
+        - test
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址 ##
+        server-addr:  ${NACOS_ADDR:192.168.122.110:8848}
+        namespace: ${NACOS_NAMESPACE:158af862-3e25-4ca4-892c-393f3e91da2c}
+      config:
+        # 配置中心地址
+        server-addr:  ${NACOS_ADDR:192.168.122.110:8848}
+        namespace: ${NACOS_NAMESPACE:158af862-3e25-4ca4-892c-393f3e91da2c}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        # 配置文件格式
+        file-extension: yaml
+        # 共享配置
+        shared-configs:
+          - application.${spring.cloud.nacos.config.file-extension}
+          - parameter.${spring.cloud.nacos.config.file-extension}
+          - mysql.${spring.cloud.nacos.config.file-extension}

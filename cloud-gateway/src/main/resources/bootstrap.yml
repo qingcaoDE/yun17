@@ -1,0 +1,143 @@
+server:
+  port: 8301
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  application:
+    # 应用名称
+    name: cloud-gateway
+  profiles:
+    # 环境配置
+    active: dev
+  cloud:
+    nacos:
+      #开启鉴权之后需要使用
+      username: nacos
+      password: _4NY8G8R!iJaJJJ
+      namespace: yun17
+      discovery:
+        namespace: ${spring.cloud.nacos.namespace}
+      config:
+        namespace: ${spring.cloud.nacos.namespace}
+
+logging:
+  level:
+    org.springframework.boot.context.config: DEBUG
+    org.springframework.cloud.nacos: DEBUG
+#    alibaba:
+#      seata:
+#        tx-service-group: my_tx_group # 分布式事务组名称
+#
+#seata:
+#  enabled: true                       # 是否启用 Seata
+#  application-id: seata-service       # Seata 应用 ID，需与服务名匹配
+#  tx-service-group: my_tx_group       # 分布式事务组名称
+#  config:
+#    type: nacos
+#    nacos:
+#      server-addr: localhost:8848     # Nacos 地址
+#      group: SEATA_GROUP
+#      namespace: public
+
+---
+# Dev环境
+spring:
+  config:
+    activate:
+      on-profile:
+        - dev
+    # 环境配置
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址
+        server-addr: 192.168.122.110:8848
+      config:
+        # 配置中心地址
+        server-addr: 192.168.122.110:8848
+        # 配置文件格式
+        file-extension: yaml
+        group: DEFAULT_GROUP
+        # 共享配置
+        shared-configs:
+          - data-id: application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+            refresh: true
+    sentinel:
+      # 取消控制台懒加载
+      eager: true
+      transport:
+        # 控制台地址
+        dashboard: 192.168.122.110:8858
+        port: 8719
+      # nacos配置持久化
+      datasource:
+        gw-flow-rule:
+            nacos:
+                server-addr: 192.168.122.110:8848
+                username: nacos
+                password: _4NY8G8R!iJaJJJ
+                namespace: yun17
+                data-id: gateway-server-sentinel-gw-flow
+                group-id: DEFAULT_GROUP
+                rule-type: gw_flow
+        gw-api-group:
+            nacos:
+                server-addr: 192.168.122.110:8848
+                username: nacos
+                password: _4NY8G8R!iJaJJJ
+                namespace: yun17
+                data-id: gateway-server-sentinel-gw-api
+                group-id: DEFAULT_GROUP
+                rule-type: gw_api_group
+        # 3. 降级规则（可选）
+#        degrade:
+#          nacos:
+#            server-addr: ${spring.cloud.nacos.config.server-addr}
+#            username: nacos
+#            password: _4NY8G8R!iJaJJJ
+#            namespace: ${spring.cloud.nacos.config.namespace}
+#            dataId: ${spring.application.name}-sentinel-degrade
+#            groupId: DEFAULT_GROUP
+#            data-type: json
+#            rule-type: degrade
+
+---
+# test环境
+spring:
+  config:
+    activate:
+      on-profile:
+        - test
+    # 环境配置
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址
+        server-addr:  ${NACOS_ADDR:192.168.122.110:8848}
+        namespace: ${NACOS_NAMESPACE:158af862-3e25-4ca4-892c-393f3e91da2c}        
+      config:
+        # 配置中心地址
+        # 配置中心地址
+        server-addr:  ${NACOS_ADDR:192.168.122.110:8848}
+        namespace: ${NACOS_NAMESPACE:158af862-3e25-4ca4-892c-393f3e91da2c}     
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        # 配置文件格式
+        file-extension: yaml
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+    sentinel:
+      # 取消控制台懒加载
+      eager: true
+      transport:
+        # 控制台地址
+        dashboard: ${SENTINEL_DASHBOARD:192.168.122.110:8718}
+      # nacos配置持久化
+      datasource:
+        ds1:
+          nacos:
+            server-addr: ${NACOS_ADDR:192.168.122.110:8848}
+            dataId: sentinel-cloud-gateway
+            groupId: DEFAULT_GROUP
+            data-type: json
+            rule-type: flow

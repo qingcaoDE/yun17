@@ -1,0 +1,4 @@
+com.hw.common.security.service.TokenService
+com.hw.common.security.aspect.PreAuthorizeAspect
+com.hw.common.security.aspect.NeedAdminAspect
+com.hw.common.security.handler.BaseExceptionHandler

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hw.system.mapper.common.CustomerServiceChatMapper">
+    <select id="getList" resultType="com.hw.common.core.entity.common.CustomerServiceChat">
+        SELECT tcsc.id,
+               tcsc.user_name,
+               tcsc.user_account,
+               tcsc.msg_type,
+               tcsc.msg_seq,
+               tcsc.create_time
+        FROM t_customer_service_chat tcsc
+                 JOIN (SELECT user_account, MAX(msg_timestamp) AS latest_timestamp
+                       FROM t_customer_service_chat
+                       GROUP BY user_account) c1
+                      ON tcsc.user_account = c1.user_account
+                          AND tcsc.msg_timestamp = c1.latest_timestamp
+        <where>
+            <if test="req.userName != '' and req.userName != null">
+                and tcsc.user_name like concat('%',#{req.userName}, '%')
+            </if>
+            <if test="req.userAccount != '' and req.userAccount != null">
+                and tcsc.user_account like concat('%', #{req.userAccount}, '%')
+            </if>
+            <if test="req.startTime != null and req.endTime != null">
+                and tcsc.create_time between #{req.startTime} and #{req.endTime}
+            </if>
+        </where>
+        ORDER BY create_time desc
+    </select>
+</mapper>

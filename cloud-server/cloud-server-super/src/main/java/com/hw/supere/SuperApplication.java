@@ -1,0 +1,28 @@
+package com.hw.supere;
+
+import com.hw.common.security.annotation.EnableCustomConfig;
+import com.hw.common.security.annotation.EnableHWFeignClients;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+@Slf4j
+@EnableCustomConfig
+@EnableHWFeignClients
+@SpringBootApplication
+@EnableScheduling
+@ComponentScan({"com.hw.supere", "com.hw.common.core.configure"})
+public class SuperApplication {
+
+    public static void main(String[] args) {
+        try {
+            SpringApplication.run(SuperApplication.class, args);
+            log.info("超管模块启动成功 ～(￣▽￣～)(～￣▽￣)～");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+}

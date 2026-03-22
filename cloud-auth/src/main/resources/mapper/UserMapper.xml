@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hw.auth.mapper.UserMapper">
+    <select id="getUserInfo" resultType="com.hw.common.core.vo.system.LoginUser">
+        select su.id,
+               su.type,
+               su.login_name,
+               su.login_password,
+               su.name,
+               su.phone,
+               su.head_address,
+               su.platform_type,
+               su.status,
+               su.merchants_account_type,
+               su.create_time,
+               su.merchants_id
+        from system_user su
+        where su.login_name = #{loginName}
+        <if test="platformType != null">
+            and su.platform_type = #{platformType}
+        </if>
+    </select>
+
+    <select id="getUserPermissions" resultType="com.hw.common.core.entity.common.Menu">
+        SELECT m.id,
+        m.permission
+        FROM system_role_menu rm
+        LEFT JOIN system_menu m ON rm.menu_id = m.id
+        LEFT JOIN system_user_role sur ON sur.role_id = rm.role_id
+        WHERE m.permission IS NOT NULL
+        AND sur.user_id = #{userId}
+        ORDER BY m.id
+    </select>
+
+    <select id="getUserRoles" resultType="com.hw.common.core.entity.common.Role">
+        SELECT rm.id,
+               rm.short_name,
+               rm.type
+        FROM system_role rm
+                 LEFT JOIN system_user_role sur ON sur.role_id = rm.id
+        WHERE sur.user_id = #{userId}
+        ORDER BY rm.id
+    </select>
+</mapper>

@@ -1,0 +1,82 @@
+server:
+  port: 22503
+  servlet:
+    context-path: /system
+
+mybatis-plus:
+  type-aliases-package: com.cloud.core.entity.*
+  mapper-locations: classpath:mapper/*/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    ## 默认不打印 sql  org.apache.ibatis.logging.nologging.NoLoggingImpl
+    ## 打印 sql       org.apache.ibatis.logging.stdout.StdOutImpl
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+spring:
+  application:
+    name: cloud-server-system
+  profiles:
+    # 环境配置
+    active: dev
+  cloud:
+    nacos:
+      #开启鉴权之后需要使用
+      username: nacos
+      password: _4NY8G8R!iJaJJJ
+      namespace: yun17
+      discovery:
+        namespace: ${spring.cloud.nacos.namespace}
+      config:
+        namespace: ${spring.cloud.nacos.namespace}
+
+---
+# Dev 环境
+spring:
+  config:
+    activate:
+      on-profile:
+        - dev
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址 ##
+        server-addr: 192.168.122.110:8848
+      config:
+        # 配置中心地址
+        server-addr: 192.168.122.110:8848
+        prefix: cloud-server-system
+        group: DEFAULT_GROUP
+        # 配置文件格式
+        file-extension: yaml
+        # 共享配置
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+          - parameter-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+          - mysql-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+
+---
+server:
+  port: 32503
+spring:
+  config:
+    activate:
+      on-profile:
+        - test
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址 ##
+        server-addr:  ${NACOS_ADDR:192.168.122.110:8848}
+        namespace: ${NACOS_NAMESPACE:158af862-3e25-4ca4-892c-393f3e91da2c}
+      config:
+        # 配置中心地址
+        server-addr:  ${NACOS_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:158af862-3e25-4ca4-892c-393f3e91da2c}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        # 配置文件格式
+        file-extension: yaml
+        # 共享配置
+        shared-configs:
+          - application.${spring.cloud.nacos.config.file-extension}
+          - parameter.${spring.cloud.nacos.config.file-extension}
+          - mysql.${spring.cloud.nacos.config.file-extension}
