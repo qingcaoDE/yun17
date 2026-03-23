@@ -1,18 +1,17 @@
 package com.hw.system.service.statistics.impl;
 
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hw.common.core.entity.common.StatisticsCar;
 import com.hw.common.core.web.entity.Response;
-import com.hw.common.core.utils.date.DateUtils;
 import com.hw.common.redis.service.RedisService;
 import com.hw.system.mapper.common.StatisticsCarMapper;
 import com.hw.system.service.statistics.StatisticsCarService;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import jakarta.annotation.Resource;
-import java.util.Date;
 
 /**
  * @Description (车辆各状态数据统计service实现类)
@@ -38,7 +37,7 @@ public class StatisticsCarServiceImpl extends ServiceImpl<StatisticsCarMapper, S
 				LambdaQueryWrapper<StatisticsCar> wrapper = new LambdaQueryWrapper<>();
 				wrapper.eq(StatisticsCar::getMerchantsId, merchantsId);
 				// 获取昨天日期
-				String yesterday = DateUtils.format(DateUtils.addDay(new Date(), -1), DateUtils.DATE_YYYYMMDD);
+				String yesterday = DateUtil.format(DateUtil.yesterday(), DatePattern.PURE_DATE_PATTERN);
 				wrapper.eq(StatisticsCar::getYesterday, yesterday);
 				StatisticsCar one = this.getOne(wrapper);
 				//sql不存在 全部默认值处理

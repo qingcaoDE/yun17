@@ -14,8 +14,7 @@ import java.util.Date;
 
 
 /**
- * 分期(UserOrderInstalment)��ʵ����
- *
+ * 分期(UserOrderInstalment)
  * @author caineng
  * @since 2022-06-02 16:30:34
  */

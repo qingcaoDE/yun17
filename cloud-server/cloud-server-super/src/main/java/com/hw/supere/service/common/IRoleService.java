@@ -2,19 +2,12 @@ package com.hw.supere.service.common;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hw.common.core.utils.datahandle.PageData;
 import com.hw.common.core.utils.datahandle.QueryRequest;
 import com.hw.common.core.entity.common.Role;
-import com.hw.common.core.utils.datahandle.PageData;
 
 import java.util.List;
 
-/**
- * @author bicycle
- * @version 1.0.0
- * @ProjectName IRoleService
- * @Description 
- * @createTime 2021/4/3 0003 21:28
- */
 public interface IRoleService extends IService<Role> {
 
     //查询数据分页列表

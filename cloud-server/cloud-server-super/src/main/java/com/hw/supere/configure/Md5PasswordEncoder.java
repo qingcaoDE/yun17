@@ -10,8 +10,8 @@ import org.springframework.util.DigestUtils;
  * @author dingshijun
  * @date 2022-08-30
  **/
-@Component
 @Slf4j
+@Component
 public class Md5PasswordEncoder implements PasswordEncoder {
 
     @Override

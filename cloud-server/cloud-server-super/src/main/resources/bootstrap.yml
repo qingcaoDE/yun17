@@ -67,7 +67,12 @@ spring:
         # 控制台地址
         dashboard: 192.168.122.110:8858
         port: 8719
-
+cloud:
+  mq:
+    name-srv-addr: 192.168.122.110:9876
+    producer-group: super-group-${spring.profiles.active}
+    send-timeout: 3000
+    retry-times: 3
 rocketmq:
   name-server: ${cloud.mq.name-srv-addr} # NameServer 地址，集群使用';'隔开
   producer:
@@ -75,11 +80,6 @@ rocketmq:
     send-message-timeout: ${cloud.mq.send-timeout}
     retry-times-when-send-failed: ${cloud.mq.retry-times}
     retry-next-server: true
-    #access-key: RocketMQ    # 若启用了 ACL 功能
-    #secret-key: 12345678    # 若启用了 ACL 功能
-  consumer:
-    group: springboot-consumer-group  # 消费者组名称
-    topic: test-topic  # 订阅的主题
     #access-key: RocketMQ    # 若启用了 ACL 功能
     #secret-key: 12345678    # 若启用了 ACL 功能
 

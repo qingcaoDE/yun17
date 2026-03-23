@@ -21,9 +21,7 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
-@RocketMQTransactionListener(
-		rocketMQTemplateBeanName = "order-transaction-producer"
-)
+@RocketMQTransactionListener
 public class OrderTransactionListener extends AbstractMqTransactionListener {
 
 	@Resource

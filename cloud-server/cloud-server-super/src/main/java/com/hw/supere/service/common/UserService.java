@@ -79,13 +79,7 @@ public interface UserService extends IService<SystemUser> {
 	void deleteUsers(String[] userIds);
 	//查询用户详情
 
-	PageData findUserInfo(PageData pd);
-
-	//查询用户角色信息
-
-	List<Role> findUserRoleList(PageData pd);
 	//更新密码
-
 	void updatePwd(SystemUser user);
 
 	//更新权限

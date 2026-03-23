@@ -4,20 +4,20 @@ import cn.hutool.core.lang.UUID;
 import com.hw.common.core.entity.common.UploadFile;
 import com.hw.common.core.exception.MyException;
 import com.hw.common.core.utils.bean.SecurityUtils;
-import com.hw.common.core.web.entity.Response;
 import com.hw.common.core.utils.datahandle.PageData;
 import com.hw.common.core.utils.date.DateTimeUtil;
 import com.hw.common.core.utils.upload.FileUtil;
 import com.hw.common.core.utils.upload.ParaUtil;
+import com.hw.common.core.web.entity.Response;
 import com.hw.system.service.common.IUploadService;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
@@ -36,7 +36,7 @@ import java.util.Map;
 @RequestMapping("upload")
 public class UploadController{
 
-    @Autowired
+    @Resource
     public IUploadService uploadService;
 
 

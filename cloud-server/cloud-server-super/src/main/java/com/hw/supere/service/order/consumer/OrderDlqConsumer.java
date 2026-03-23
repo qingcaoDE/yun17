@@ -17,9 +17,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RocketMQMessageListener(
 		topic = "%DLQ%order-consumer-group", // 固定格式：%DLQ% + 原消费者组
-		consumerGroup = "order-dlq-consumer-group",
-		selectorExpression = "*"
-)
+		consumerGroup = "order-dlq-consumer-group")
 public class OrderDlqConsumer extends AbstractDlqMqConsumer<Order> {
 
 	@Override

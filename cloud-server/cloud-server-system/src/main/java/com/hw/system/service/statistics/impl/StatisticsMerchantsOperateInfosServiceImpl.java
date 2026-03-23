@@ -1,16 +1,11 @@
 package com.hw.system.service.statistics.impl;
 
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hw.common.core.constants.entity.PublicConstants;
-import com.hw.common.core.entity.common.Device;
-import com.hw.common.core.entity.common.Merchants;
-import com.hw.common.core.entity.common.PackageInfo;
-import com.hw.common.core.entity.common.CooperationPartner;
-import com.hw.common.core.entity.common.MerchantsTransaction;
-import com.hw.common.core.entity.common.UserOrder;
-import com.hw.common.core.entity.common.StatisticsMerchantsOperateInfos;
-import com.hw.common.core.utils.date.DateUtils;
+import com.hw.common.core.entity.common.*;
 import com.hw.common.core.vo.device.ReturnDeviceVO;
 import com.hw.common.core.vo.merchants.MerchantsTransactionVO;
 import com.hw.common.core.vo.order.UserOrderVo;
@@ -511,7 +506,7 @@ public class StatisticsMerchantsOperateInfosServiceImpl
 	}
 
 	private Integer getDateInt(Date date) {
-		String format = DateUtils.format(date, DateUtils.DATE_YYYYMMDD);
+		String format = DateUtil.format(date, DatePattern.PURE_DATE_PATTERN);
 		return NumberUtils.toInt(format);
 	}
 

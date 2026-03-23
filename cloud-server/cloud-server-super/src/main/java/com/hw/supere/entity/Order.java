@@ -17,7 +17,7 @@ import java.util.Date;
 public class Order implements Serializable {
 
 	@Serial
-	private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = -3005752927967021605L;
 
 	private Long id;
 

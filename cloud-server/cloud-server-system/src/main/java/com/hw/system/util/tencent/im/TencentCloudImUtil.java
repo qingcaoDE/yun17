@@ -1,12 +1,12 @@
 package com.hw.system.util.tencent.im;
 
+import cn.hutool.core.util.RandomUtil;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.hw.common.core.utils.bean.StringUtils;
 import com.hw.common.redis.service.RedisService;
 import com.tencentyun.TLSSigAPIv2;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.RandomUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -78,7 +78,7 @@ public class TencentCloudImUtil {
 	}
 
 	public void accountImport(String userId, String userName, String faceUrl) {
-		Integer random = RandomUtils.nextInt(0, 999999999);
+		Integer random = RandomUtil.randomInt(0, 999999999);
 		String httpsUrl = getHttpsUrl(TencentCloudImApiConstant.AccountManage.ACCOUNT_IMPORT, random);
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("Identifier", userId);
@@ -98,7 +98,7 @@ public class TencentCloudImUtil {
 	 * @param userIds 用户id集合
 	 */
 	public void multiAccountImport(List<String> userIds) {
-		Integer random = RandomUtils.nextInt(0, 999999999);
+		Integer random = RandomUtil.randomInt(0, 999999999);
 		String httpsUrl = getHttpsUrl(TencentCloudImApiConstant.AccountManage.MULTI_ACCOUNT_IMPORT, random);
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("Accounts", userIds);
@@ -112,7 +112,7 @@ public class TencentCloudImUtil {
 	 * @param userIds 用户id集合
 	 */
 	public void accountDelete(List<String> userIds) {
-		Integer random = RandomUtils.nextInt(0, 999999999);
+		Integer random = RandomUtil.randomInt(0, 999999999);
 		String httpsUrl = getHttpsUrl(TencentCloudImApiConstant.AccountManage.ACCOUNT_DELETE, random);
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("DeleteItem", getUserIdJsonList(userIds));
@@ -126,7 +126,7 @@ public class TencentCloudImUtil {
 	 * @param userIds 用户id集合
 	 */
 	public String accountCheck(List<String> userIds) {
-		Integer random = RandomUtils.nextInt(0, 999999999);
+		Integer random = RandomUtil.randomInt(0, 999999999);
 		String httpsUrl = getHttpsUrl(TencentCloudImApiConstant.AccountManage.ACCOUNT_CHECK, random);
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("CheckItem", getUserIdJsonList(userIds));
@@ -153,7 +153,7 @@ public class TencentCloudImUtil {
 	 * @param msgContent 消息内容
 	 */
 	public String sendMsg(Integer syncOtherMachine, String fromUserId, String toUserId, String msgType, String msgContent) {
-		Integer random = RandomUtils.nextInt(0, 999999999);
+		Integer random = RandomUtil.randomInt(0, 999999999);
 		String httpsUrl = getHttpsUrl(TencentCloudImApiConstant.SingleChatManage.SEND_MSG, random);
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("SyncOtherMachine", syncOtherMachine);
@@ -180,7 +180,7 @@ public class TencentCloudImUtil {
 	 * @param msgContent 消息内容
 	 */
 	public String batchSendMsg(Integer syncOtherMachine, String fromUserId, List<String> toUserIds, String msgType, String msgContent) {
-		Integer random = RandomUtils.nextInt(0, 999999999);
+		Integer random = RandomUtil.randomInt(0, 999999999);
 		String httpsUrl = getHttpsUrl(TencentCloudImApiConstant.SingleChatManage.BATCH_SEND_MSG, random);
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("SyncOtherMachine", syncOtherMachine);
@@ -229,7 +229,7 @@ public class TencentCloudImUtil {
 	 * @return 单聊消息列表
 	 */
 	public String adminGetRoamMsg(String fromUserId, String toUserId, Integer maxCnt, Long startTime, Long endTime, String lastMsgKey) {
-		Integer random = RandomUtils.nextInt(0, 999999999);
+		Integer random = RandomUtil.randomInt(0, 999999999);
 		String httpsUrl = getHttpsUrl(TencentCloudImApiConstant.SingleChatManage.ADMIN_GET_ROAM_MSG, random);
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("From_Account", fromUserId);
@@ -253,7 +253,7 @@ public class TencentCloudImUtil {
 	 * @param msgKey MsgKey
 	 */
 	public void adminMsgWithDraw(String fromUserId, String toUserId, String msgKey) {
-		Integer random = RandomUtils.nextInt(0, 999999999);
+		Integer random = RandomUtil.randomInt(0, 999999999);
 		String httpsUrl = getHttpsUrl(TencentCloudImApiConstant.SingleChatManage.ADMIN_MSG_WITH_DRAW, random);
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("From_Account", fromUserId);
@@ -270,7 +270,7 @@ public class TencentCloudImUtil {
 	 * @param peerUserId 发送消息的用户
 	 */
 	public void adminSetMsgRead(String reportUserId, String peerUserId) {
-		Integer random = RandomUtils.nextInt(0, 999999999);
+		Integer random = RandomUtil.randomInt(0, 999999999);
 		String httpsUrl = getHttpsUrl(TencentCloudImApiConstant.SingleChatManage.ADMIN_SET_MSG_READ, random);
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("Report_Account", reportUserId);

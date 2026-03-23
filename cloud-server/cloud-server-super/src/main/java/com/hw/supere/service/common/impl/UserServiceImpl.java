@@ -302,7 +302,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, SystemUser> impleme
 		removeByIds(list);
 		//删除关联组织
 		QueryWrapper<UserRole> queryWrapper = new QueryWrapper<>();
-		queryWrapper.in("user_id", ids);
+		queryWrapper.in("user_id", list);
 		//删除用户角色关联
 	}
 

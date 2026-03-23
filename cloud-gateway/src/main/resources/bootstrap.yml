@@ -132,12 +132,3 @@ spring:
       transport:
         # 控制台地址
         dashboard: ${SENTINEL_DASHBOARD:192.168.122.110:8718}
-      # nacos配置持久化
-      datasource:
-        ds1:
-          nacos:
-            server-addr: ${NACOS_ADDR:192.168.122.110:8848}
-            dataId: sentinel-cloud-gateway
-            groupId: DEFAULT_GROUP
-            data-type: json
-            rule-type: flow

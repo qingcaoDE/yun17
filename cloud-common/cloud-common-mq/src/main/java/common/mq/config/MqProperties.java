@@ -32,7 +32,7 @@ public class MqProperties {
 	/**
 	 * 同步发送重试次数
 	 */
-	private int retryTimes = 2;
+	private int retryTimes = 3;
 
 	// ==================== 新增：高级特性配置 ====================
 	/**

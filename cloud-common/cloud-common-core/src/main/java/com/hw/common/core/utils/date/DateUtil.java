@@ -11,12 +11,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * @author Administrator
@@ -84,18 +79,7 @@ public class DateUtil {
     public static Date addDays(Date date, int days) {
         try {
             SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-            Date vdate1 = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(DateUtils.addDay(date, days)));
-            return vdate1;
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public static Date f(Date date, int days) {
-        try {
-            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-            Date vdate1 = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(DateUtils.addDay(date, days)));
-            return vdate1;
+            return new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(cn.hutool.core.date.DateUtil.offsetDay(date,days)));
         } catch (ParseException e) {
             throw new RuntimeException(e);
         }
@@ -219,16 +203,6 @@ public class DateUtil {
         } else {
             return null;
         }
-    }
-
-    public static void main(String[] args) {
-        try {
-            Date startDate = org.apache.commons.lang3.time.DateUtils.parseDateStrictly("2012-02-01", "yyyy-MM-dd");
-            System.out.println(getDateFormat(startDate, "yyyy-MM-dd"));
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
-        }
-
     }
 
 }

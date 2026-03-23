@@ -16,14 +16,22 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableSchedulerLock(defaultLockAtMostFor = "PT30M")
 public class ShedlockConfig {
 
+	@Value("${spring.profiles.active}")
+	private String environment;
+
 	/**
-	 * 使用redis存储
+	 * @Description (定时任务锁)
+	 * @Date 2023/4/13 16:28
+	 * @param redisTemplate
+	 * @Return net.javacrumbs.shedlock.core.LockProvider
+	 * @Throws
+	 * @Author hewen
 	 */
 	@Bean
 	public LockProvider lockProvider(RedisTemplate redisTemplate) {
 		// keyPrefix: redis key的前缀
 		// env和keyPrefix 主要用于区分数据来源，保证最终redis-key在使用时不串用即可  ex=> keyPrefix:dev:scheduledTaskName
-		return new RedisLockProvider(redisTemplate.getConnectionFactory(), "lock", "keyPrefix");
+		return new RedisLockProvider(redisTemplate.getConnectionFactory(), environment, "scheduledTaskName");
 	}
 
 }

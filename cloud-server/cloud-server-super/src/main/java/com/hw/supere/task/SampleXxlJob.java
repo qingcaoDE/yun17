@@ -1,5 +1,6 @@
 package com.hw.supere.task;
 
+import com.google.gson.reflect.TypeToken;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import com.xxl.tool.json.GsonTool;
@@ -12,8 +13,10 @@ import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.InputStreamReader;
+import java.lang.reflect.Type;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -97,7 +100,7 @@ public class SampleXxlJob {
 		BufferedReader bufferedReader = null;
 		try {
 			// valid
-			if (command == null || command.trim().length() == 0) {
+			if (command == null || command.trim().isEmpty()) {
 				XxlJobHelper.handleFail("command empty.");
 				return;
 			}
@@ -132,7 +135,6 @@ public class SampleXxlJob {
 				bufferedReader.close();
 			}
 		}
-
 		if (exitValue == 0) {
 			// default success
 		} else {
@@ -157,7 +159,7 @@ public class SampleXxlJob {
 
 		// param
 		String param = XxlJobHelper.getJobParam();
-		if (param == null || param.trim().length() == 0) {
+		if (param == null || param.trim().isEmpty()) {
 			XxlJobHelper.log("param[" + param + "] invalid.");
 
 			XxlJobHelper.handleFail();
@@ -169,7 +171,8 @@ public class SampleXxlJob {
 		String method;
 		String data;
 		try {
-			Map<String, String> paramMap = GsonTool.fromJson(param, Map.class);
+			Type type = new TypeToken<Map<String, String>>(){}.getType();
+			Map<String, String> paramMap = GsonTool.fromJson(param, type);
 			url = paramMap.get("url");
 			method = paramMap.get("method");
 			data = paramMap.get("data");
@@ -180,7 +183,7 @@ public class SampleXxlJob {
 		}
 
 		// param valid
-		if (url == null || url.trim().length() == 0) {
+		if (url == null || url.trim().isEmpty()) {
 			XxlJobHelper.log("url[" + url + "] invalid.");
 
 			XxlJobHelper.handleFail();
@@ -218,9 +221,9 @@ public class SampleXxlJob {
 			connection.connect();
 
 			// data
-			if (isPostMethod && data != null && data.trim().length() > 0) {
+			if (isPostMethod && data != null && !data.trim().isEmpty()) {
 				DataOutputStream dataOutputStream = new DataOutputStream(connection.getOutputStream());
-				dataOutputStream.write(data.getBytes("UTF-8"));
+				dataOutputStream.write(data.getBytes(StandardCharsets.UTF_8));
 				dataOutputStream.flush();
 				dataOutputStream.close();
 			}
@@ -232,7 +235,7 @@ public class SampleXxlJob {
 			}
 
 			// result
-			bufferedReader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"));
+			bufferedReader = new BufferedReader(new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8));
 			StringBuilder result = new StringBuilder();
 			String line;
 			while ((line = bufferedReader.readLine()) != null) {

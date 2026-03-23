@@ -2,6 +2,7 @@ package com.hw.supere.service.order.consumer;
 
 
 import com.hw.supere.entity.Order;
+import common.mq.config.MQConstants;
 import common.mq.service.AbstractMqConsumer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
@@ -17,9 +18,9 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RocketMQMessageListener(
-		topic = "order-topic", // 监听的主题
-		consumerGroup = "order-consumer-group", // 消费者组（必须全局唯一）
-		selectorExpression = "order-create" // 只消费tag为order-create的消息
+		topic = MQConstants.ORDER_TOPIC + "${spring.profiles.active}", // 监听的主题
+		consumerGroup = MQConstants.ORDER_CONSUMER_GROUP + "${spring.profiles.active}", // 消费者组（必须全局唯一）
+		selectorExpression = MQConstants.ORDER_CREATE_TAG + "${spring.profiles.active}" // 只消费tag为order-create的消息
 )
 public class OrderCreateConsumer extends AbstractMqConsumer<Order> {
 

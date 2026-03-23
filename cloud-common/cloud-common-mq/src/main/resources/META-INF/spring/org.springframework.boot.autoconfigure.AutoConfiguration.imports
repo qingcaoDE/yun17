@@ -1,3 +1,2 @@
-common.mq.config.MqProperties
 common.mq.config.MqAutoConfiguration
 common.mq.service.MqSendService
