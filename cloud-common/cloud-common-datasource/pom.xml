@@ -12,11 +12,12 @@
     <artifactId>cloud-common-datasource</artifactId>
 
     <dependencies>
+
         <dependency>
-            <groupId>org.cloud</groupId>
-            <artifactId>cloud-common-core</artifactId>
-            <version>1.0.0</version>
+            <groupId>com.baomidou</groupId>
+            <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
         </dependency>
+
     </dependencies>
 
 </project>
